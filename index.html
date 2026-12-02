@@ -1,315 +1,407 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dag — Tu plata, tus metas 🚀</title>
-  <!-- Favicon SVG con el logo circular dorado y signo '$' -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFF0A8'/%3E%3Cstop offset='45%25' stop-color='%23D49A2A'/%3E%3Cstop offset='100%25' stop-color='%238A5A0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='56' fill='url(%23g)'/%3E%3Ccircle cx='60' cy='60' r='47' fill='%230D0E12' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='60' y='83' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='64' fill='url(%23g)'%3E%24%3C/text%3E%3C/svg%3E" />
-  <!-- Meta tags PWA para instalar en Android / iOS -->
-  <meta name="theme-color" content="#B8860B" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Dag" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuente Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            dag: {
-              bg: '#FFF8DC',
-              bgSoft: '#FFFAF0',
-              gold: '#B8860B',
-              goldDark: '#8B6508',
-              goldLight: '#FFD700',
-              peach: '#DEB887',
-              peachBg: '#FFF8DC',
-              peachBorder: '#B8860B',
-              peachText: '#8B4513',
-              pink: '#EC4899',
-              emerald: '#10B981',
-              goldMid: '#DAA520',
-              goldDeep: '#8B4513',
-            }
-          },
-          boxShadow: {
-            'card': '0 4px 20px -2px rgba(139, 69, 19, 0.08), 0 1px 3px 0 rgba(139, 69, 19, 0.04)',
-            'gold-glow': '0 10px 25px -5px rgba(184, 134, 11, 0.4)',
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea de Tiempo de Deudas — Fehu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+        
+        :root {
+            --oro: #D4AF37;
+            --oro-claro: #F4E48D;
+            --oro-fuerte: #FFD700;
+            --verde-oscuro: #0F3D1F;
+            --verde-medio: #1A5C30;
+            --verde-lima: #32CD32;
+            --negro: #0C0C0C;
+            --sombra-dorada: 0 0 25px rgba(212, 175, 55, 0.45);
         }
-      }
-    };
-  </script>
 
-  <style>
-    /* Fondo dorado más intenso y cálido */
-    body {
-      background:
-        radial-gradient(circle at 12% 8%, rgba(255, 215, 0, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 88% 15%, rgba(218, 165, 32, 0.22) 0%, transparent 48%),
-        linear-gradient(160deg, #FFF8DC 0%, #F5DEB3 40%, #DEB887 70%, #D2B48C 100%);
-      background-attachment: fixed;
-      color: #2C1F0A;
-      -webkit-font-smoothing: antialiased;
-    }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0C0C0C 0%, #1A1A1A 50%, #0F3D1F 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
 
-    /* Gradiente metálico dorado más fuerte */
-    .dag-gradient-card {
-      background: linear-gradient(135deg, #FFD700 0%, #DAA520 25%, #B8860B 50%, #8B6508 75%, #8B4513 100%);
-      border: 1px solid rgba(255, 223, 0, 0.5);
-    }
+        .fehu-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Cinzel', serif;
+            font-size: 28rem;
+            color: rgba(212, 175, 55, 0.04);
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
 
-    /* Animaciones suaves */
-    .fade-in {
-      animation: fadeIn 0.25s ease-out forwards;
-    }
+        .gold-text {
+            color: var(--oro-fuerte);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
+        }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+        .gold-border {
+            border: 2px solid var(--oro);
+            box-shadow: inset 0 0 12px rgba(212, 175, 55, 0.15), 0 0 18px rgba(212, 175, 55, 0.25);
+        }
 
-    /* Ocultar flechas en inputs numéricos */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
+        .gold-btn {
+            background: linear-gradient(135deg, #B8960C, #D4AF37, #F4E48D, #D4AF37, #B8960C);
+            color: #000;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
 
-    /* Scrollbar mejorada */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F5DEB3;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #B8860B;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #8B6508;
-    }
-  </style>
+        .gold-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.55);
+        }
+
+        .timeline-container {
+            position: relative;
+            margin: 40px 0;
+            padding: 40px 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--oro), var(--oro-fuerte), var(--oro), transparent);
+            transform: translateY(-50%);
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
+        }
+
+        .debt-card {
+            background: rgba(26, 92, 48, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .debt-card:hover {
+            border-color: var(--oro);
+            box-shadow: var(--sombra-dorada);
+        }
+
+        .debt-path {
+            stroke: var(--oro-fuerte);
+            stroke-width: 3;
+            fill: none;
+            filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.4));
+        }
+
+        .end-point {
+            fill: var(--oro-fuerte);
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.6));
+        }
+
+        .envelope-icon {
+            color: var(--oro-fuerte);
+            font-size: 22px;
+            filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
+        }
+
+        .date-fin-box {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(255, 215, 0, 0.1));
+            border: 2px solid var(--oro-fuerte);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+        }
+
+        input {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--oro);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #1A5C30, #247A40);
+            border: 1px solid var(--oro);
+        }
+
+        .btn-delete {
+            background: rgba(120, 20, 20, 0.6);
+            border: 1px solid #993333;
+        }
+
+        .scroll-h::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .scroll-h::-webkit-scrollbar-thumb {
+            background: var(--oro);
+            border-radius: 3px;
+        }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="relative">
+    <!-- Símbolo Fehu de fondo -->
+    <div class="fehu-bg">ᚠ</div>
 
-  <!-- Definición reusable del logotipo circular metálico dorado con signo '$' -->
-  <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
-    <defs>
-      <linearGradient id="dagGoldOuterGrad" x1="10%" y1="5%" x2="90%" y2="95%">
-        <stop offset="0%" stop-color="#FFF380" />
-        <stop offset="25%" stop-color="#E5B342" />
-        <stop offset="55%" stop-color="#B8860B" />
-        <stop offset="80%" stop-color="#DAA520" />
-        <stop offset="100%" stop-color="#6B4406" />
-      </linearGradient>
-      <radialGradient id="dagGoldCenterGrad" cx="45%" cy="38%" r="65%">
-        <stop offset="0%" stop-color="#1E2028" />
-        <stop offset="65%" stop-color="#0D0E12" />
-        <stop offset="100%" stop-color="#050608" />
-      </radialGradient>
-      <linearGradient id="dagGoldSignGrad" x1="15%" y1="10%" x2="85%" y2="90%">
-        <stop offset="0%" stop-color="#FFF380" />
-        <stop offset="35%" stop-color="#EAB948" />
-        <stop offset="68%" stop-color="#B8860B" />
-        <stop offset="100%" stop-color="#FFD700" />
-      </linearGradient>
-      <linearGradient id="dagGoldShineSweep" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7" />
-        <stop offset="45%" stop-color="#FFE55C" stop-opacity="0.15" />
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-      </linearGradient>
-    </defs>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 py-8">
+        <!-- Encabezado -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold gold-text tracking-wider">ᚠ LÍNEA DE PAGOS ᚠ</h1>
+            <p class="text-green-300 mt-2">Control de Deudas — Fehu</p>
+        </header>
 
-    <symbol id="dag-coin-logo" viewBox="0 0 120 120">
-      <!-- Sombra y anillo metálico exterior -->
-      <circle cx="60" cy="60" r="57" fill="url(#dagGoldOuterGrad)" />
-      <circle cx="60" cy="60" r="52.5" fill="none" stroke="#FFF8DC" stroke-opacity="0.6" stroke-width="1.2" />
-      <!-- Centro oscuro metálico -->
-      <circle cx="60" cy="60" r="47" fill="url(#dagGoldCenterGrad)" />
-      <!-- Doble anillo dorado interior -->
-      <circle cx="60" cy="60" r="45.5" fill="none" stroke="url(#dagGoldOuterGrad)" stroke-width="2.6" />
-      <circle cx="60" cy="60" r="40.8" fill="none" stroke="#DAA520" stroke-opacity="0.5" stroke-width="1.1" />
-      <!-- Signo '$' metálico biselado -->
-      <text
-        x="60"
-        y="83"
-        text-anchor="middle"
-        font-family="Inter, system-ui, -apple-system, sans-serif"
-        font-weight="800"
-        font-size="64"
-        fill="url(#dagGoldSignGrad)"
-        stroke="#6B4406"
-        stroke-width="1.4"
-      >$</text>
-      <!-- Brillo metálico diagonal sutil -->
-      <path d="M 18 28 A 48 48 0 0 1 88 18 L 32 92 A 48 48 0 0 1 18 28 Z" fill="url(#dagGoldShineSweep)" pointer-events="none" />
-    </symbol>
-  </svg>
+        <!-- Formulario Agregar/Editar -->
+        <div class="max-w-xl mx-auto mb-10 debt-card rounded-xl p-6">
+            <h2 class="text-xl font-semibold gold-text mb-4" id="form-title">➕ Agregar Nueva Deuda</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="text-green-200 text-sm">Fecha de Inicio</label>
+                    <input type="date" id="fecha-inicio" class="w-full mt-1 px-3 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="text-green-200 text-sm">Fecha de Fin</label>
+                    <input type="date" id="fecha-fin" class="w-full mt-1 px-3 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="text-green-200 text-sm">Monto ($)</label>
+                    <input type="number" id="monto" placeholder="0.00" class="w-full mt-1 px-3 py-2 rounded-lg">
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button id="btn-guardar" class="gold-btn px-6 py-2 rounded-lg">💾 Guardar</button>
+                <button id="btn-cancelar" class="px-4 py-2 rounded-lg border border-gray-500 text-gray-300 hidden">Cancelar</button>
+            </div>
+            <input type="hidden" id="edit-id" value="">
+        </div>
 
-  <!-- Toast / Notificación flotante -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+        <!-- Línea de Tiempo -->
+        <div class="w-full overflow-x-auto scroll-h timeline-container" id="timeline-wrapper">
+            <div class="relative min-h-[400px] min-w-[1000px]">
+                <!-- Línea central -->
+                <div class="timeline-line"></div>
+                
+                <!-- SVG para las curvas de deuda -->
+                <svg id="debt-svg" class="absolute top-0 left-0 w-full h-full pointer-events-none" style="z-index: 2;">
+                </svg>
 
-  <!-- Modal -->
-  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-    <div id="modal-content" class="bg-white rounded-[20px] border border-slate-200 shadow-xl max-w-md w-full p-6 fade-in">
+                <!-- Puntos de fechas -->
+                <div id="timeline-dates" class="absolute top-0 left-0 w-full h-full" style="z-index: 3;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista para editar/eliminar -->
+        <div class="max-w-4xl mx-auto mt-12">
+            <h3 class="text-xl font-semibold gold-text mb-4">📋 Lista de Deudas</h3>
+            <div id="debt-list" class="space-y-3">
+                <p class="text-gray-400 italic">No hay deudas registradas. Agrega una arriba.</p>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- HEADER SUPERIOR -->
-  <header class="bg-[#FFFAF0]/94 backdrop-blur-md border-b border-amber-800/15 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- Logo y Marca -->
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 shadow-md ring-2 ring-yellow-500/50 bg-[#0D0E12]">
-          <svg class="w-12 h-12" role="img" aria-label="Logo metálico dorado de Dag">
-            <use href="#dag-coin-logo"></use>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl font-extrabold text-slate-900 tracking-tight leading-none">Dag</h1>
-            <span class="text-[11px] font-bold bg-yellow-100/90 text-[#8B4513] border border-yellow-500/60 px-2 py-0.5 rounded-full">50/30/20</span>
-          </div>
-          <p class="text-xs sm:text-sm text-amber-950/70 font-medium mt-0.5">Tu plata, tus metas 🚀</p>
-        </div>
-      </div>
-      <!-- Navegación -->
-      <nav class="flex items-center bg-[#F5DEB3] p-1 rounded-2xl border border-amber-800/20 order-3 sm:order-2 w-full sm:w-auto justify-center">
-        <button
-          id="tab-btn-calc"
-          onclick="switchView('calc')"
-          class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white text-[#8B4513] shadow-xs cursor-pointer"
-        >
-          <span>🧮</span>
-          <span>Calculadora 50/30/20</span>
-        </button>
-        <button
-          id="tab-btn-tracker"
-          onclick="switchView('tracker')"
-          class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-amber-950/75 hover:text-slate-900 cursor-pointer"
-        >
-          <span>📊</span>
-          <span>Gestor de gastos</span>
-        </button>
-      </nav>
-      <!-- Acciones rápidas -->
-      <div class="flex items-center gap-2 order-2 sm:order-3">
-        <button
-          onclick="loadExampleData()"
-          title="Cargar el ejemplo de $1.500.000"
-          class="text-xs font-bold px-3 py-2 rounded-xl bg-yellow-100 hover:bg-yellow-200/80 text-[#8B4513] border border-yellow-500/50 transition-colors cursor-pointer"
-        >
-          ✨ Ejemplo $1.5M
-        </button>
-        <button
-          onclick="openResetModal()"
-          title="Borrar todos los datos y empezar de cero"
-          class="text-xs font-semibold px-3 py-2 rounded-xl bg-[#F5DEB3] hover:bg-[#DEB887] text-amber-950/80 border border-amber-800/15 transition-colors cursor-pointer"
-        >
-          Reiniciar
-        </button>
-      </div>
-    </div>
-  </header>
+<script>
+let deudas = [];
+let editId = null;
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <!-- VISTA 1: CALCULADORA -->
-    <section id="view-calc" class="space-y-6 fade-in">
-      <div class="bg-[#FFFAF0] rounded-[18px] border border-amber-800/15 px-5 py-4 shadow-card flex items-start sm:items-center gap-3.5">
-        <div class="w-10 h-10 rounded-full bg-[#0D0E12] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 shadow-xs ring-1 ring-yellow-500/50">
-          <svg class="w-9 h-9" aria-hidden="true">
-            <use href="#dag-coin-logo"></use>
-          </svg>
-        </div>
-        <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-          <span class="font-semibold text-slate-900">La idea en una frase:</span> dividí lo que te entra en tres partes y decidí a dónde va tu plata <strong class="font-bold text-slate-900 underline decoration-[#B8860B] decoration-2 underline-offset-2">antes</strong> de gastarla.
-        </p>
-      </div>
+// Cargar datos guardados
+function cargarDatos() {
+    const guardado = localStorage.getItem('deudas-fehu');
+    if (guardado) deudas = JSON.parse(guardado);
+    renderizarTodo();
+}
 
-      <!-- Tarjeta Principal: Calculadora -->
-      <div class="bg-[#FFFAF0] rounded-[20px] border border-amber-800/15 p-5 sm:p-8 shadow-card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
-            <span>🧮</span>
-            <span>Tu calculadora <span id="calc-title-ratio">50/30/20</span></span>
-          </h2>
-          <span class="text-xs font-medium text-amber-800/60">Calculado en tiempo real</span>
-        </div>
+// Guardar datos
+function guardarDatos() {
+    localStorage.setItem('deudas-fehu', JSON.stringify(deudas));
+}
 
-        <!-- Input de ingreso mensual -->
-        <div class="mb-6">
-          <label for="calc-income-input" class="block text-sm font-semibold text-slate-700 mb-2">
-            ¿Cuánto te entra por mes?
-          </label>
-          <div class="relative flex items-center">
-            <span class="absolute left-4 text-2xl sm:text-3xl font-extrabold text-[#B8860B] select-none">$</span>
-            <input
-              id="calc-income-input"
-              type="text"
-              inputmode="numeric"
-              value="1.500.000"
-              oninput="handleCalcIncomeInput(this)"
-              class="w-full pl-11 pr-4 py-3.5 sm:py-4 text-2xl sm:text-3xl font-extrabold text-slate-900 bg-white rounded-2xl border-2 border-[#B8860B] focus:outline-none focus:ring-4 focus:ring-[#B8860B]/20 transition-all"
-              placeholder="0"
-            />
-          </div>
-          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onclick="useMonthlyIncomeInCalc()"
-              class="text-xs sm:text-sm font-bold text-[#8B4513] hover:text-[#6B3410] underline decoration-yellow-400 hover:decoration-[#8B4513] underline-offset-4 transition-colors cursor-pointer text-left"
-            >
-              Usar lo que me entró este mes (<span id="calc-real-income-hint">$ 0</span>)
-            </button>
-            <span class="text-xs text-slate-400">Podés editar el número directo arriba</span>
-          </div>
-        </div>
+// Formatear fecha
+function formatoFecha(fechaStr) {
+    if (!fechaStr) return '';
+    const f = new Date(fechaStr + 'T00:00:00');
+    return f.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
 
-        <!-- Selector de reparto -->
-        <div class="mb-7">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-sm font-semibold text-slate-700">Elegí tu reparto</span>
-            <button
-              type="button"
-              onclick="toggleCustomRatioPanel()"
-              class="text-xs font-semibold text-amber-800/70 hover:text-[#8B4513] transition-colors cursor-pointer"
-            >
-              ⚙️ Personalizar %
-            </button>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-            <button
-              type="button"
-              id="ratio-btn-50-30-20"
-              onclick="selectRatioPreset(50, 30, 20, '50-30-20')"
-              class="ratio-pill py-3 px-3 rounded-2xl font-bold text-sm sm:text-base transition-all cursor-pointer border-2 bg-[#FFF8DC] border-[#B8860B] text-[#8B4513] shadow-xs"
-            >
-              50/30/20
-            </button>
-            <button
-              type="button"
-              id="ratio-btn-60-30-10"
-              onclick="selectRatioPreset(60, 30, 10, '60-30-10')"
-              class="ratio-pill py-3 px-3 rounded-2xl font-bold text-sm sm:text-base transition-all cursor-pointer border border-amber-800/15 bg-white text-slate-700 hover:bg-amber-50/70"
-            >
-              60/30/10
-            </button>
-            <button
-              type="button"
-              id="ratio-btn-70-20-10"
-              onclick="selectRatioPreset(70, 20, 10, '70-20-10')"
-              class="ratio-pill py-3 px-3 rounded-2xl font-bold text-sm sm:text-base
+// Obtener rango de fechas
+function obtenerRangoFechas() {
+    if (deudas.length === 0) return { min: null, max: null };
+    const fechas = [];
+    deudas.forEach(d => {
+        fechas.push(new Date(d.inicio + 'T00:00:00'));
+        fechas.push(new Date(d.fin + 'T00:00:00'));
+    });
+    return { min: new Date(Math.min(...fechas)), max: new Date(Math.max(...fechas)) };
+}
+
+// Convertir fecha a posición X
+function fechaAX(fecha, minFecha, maxFecha, ancho) {
+    if (!minFecha || !maxFecha) return ancho / 2;
+    const f = new Date(fecha + 'T00:00:00');
+    const total = maxFecha - minFecha;
+    const prog = (f - minFecha) / total;
+    const margen = 80;
+    return margen + prog * (ancho - margen * 2);
+}
+
+// Dibujar todo
+function renderizarTodo() {
+    const contenedor = document.querySelector('#timeline-wrapper > div');
+    const anchoTotal = Math.max(1000, deudas.length * 350);
+    contenedor.style.minWidth = anchoTotal + 'px';
+    
+    const svg = document.getElementById('debt-svg');
+    const fechasDiv = document.getElementById('timeline-dates');
+    const listaDiv = document.getElementById('debt-list');
+    
+    svg.innerHTML = '';
+    fechasDiv.innerHTML = '';
+    listaDiv.innerHTML = '';
+
+    if (deudas.length === 0) {
+        listaDiv.innerHTML = '<p class="text-gray-400 italic">No hay deudas registradas. Agrega una arriba.</p>';
+        return;
+    }
+
+    const { min, max } = obtenerRangoFechas();
+    const alturaLinea = 200;
+    const alturaOscilacion = 80;
+    const margenY = 120;
+
+    // Dibujar cada deuda
+    deudas.forEach((deuda, idx) => {
+        const x1 = fechaAX(deuda.inicio, min, max, anchoTotal);
+        const x2 = fechaAX(deuda.fin, min, max, anchoTotal);
+        
+        // Alternar arriba y abajo para que no se superpongan
+        const direccion = idx % 2 === 0 ? -1 : 1;
+        const yBase = alturaLinea + direccion * (margenY + Math.floor(idx / 2) * 90);
+        
+        // Curva de oscilación (interés compuesto visual)
+        const anchoSeg = x2 - x1;
+        const osc = alturaOscilacion * direccion;
+        const cp1x = x1 + anchoSeg * 0.33;
+        const cp1y = yBase + osc * 0.7;
+        const cp2x = x1 + anchoSeg * 0.66;
+        const cp2y = yBase - osc * 0.3;
+
+        // Trayectoria
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${yBase} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x2} ${yBase}`);
+        path.setAttribute('class', 'debt-path');
+        svg.appendChild(path);
+
+        // Punto inicial
+        const circ1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circ1.setAttribute('cx', x1);
+        circ1.setAttribute('cy', yBase);
+        circ1.setAttribute('r', '6');
+        circ1.setAttribute('fill', '#32CD32');
+        circ1.style.filter = 'drop-shadow(0 0 4px rgba(50,205,50,0.5))';
+        svg.appendChild(circ1);
+
+        // Punto final con sobre dorado
+        const circ2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circ2.setAttribute('cx', x2);
+        circ2.setAttribute('cy', yBase);
+        circ2.setAttribute('r', '10');
+        circ2.setAttribute('class', 'end-point');
+        svg.appendChild(circ2);
+
+        // Fecha de inicio arriba
+        const fechaInicioEl = document.createElement('div');
+        fechaInicioEl.className = 'absolute text-xs text-green-300 whitespace-nowrap';
+        fechaInicioEl.style.left = (x1 - 40) + 'px';
+        fechaInicioEl.style.top = (yBase - 45) + 'px';
+        fechaInicioEl.textContent = formatoFecha(deuda.inicio);
+        fechasDiv.appendChild(fechaInicioEl);
+
+        // Fecha de fin con sobre — grande y resaltado
+        const fechaFinEl = document.createElement('div');
+        fechaFinEl.className = 'absolute flex flex-col items-center date-fin-box rounded-lg px-3 py-2';
+        fechaFinEl.style.left = (x2 - 55) + 'px';
+        fechaFinEl.style.top = (yBase + 18) + 'px';
+        fechaFinEl.innerHTML = `
+            <span class="envelope-icon">✉️</span>
+            <span class="gold-text font-bold text-sm">${formatoFecha(deuda.fin)}</span>
+            <span class="text-xs text-green-200">$${deuda.monto}</span>
+        `;
+        fechasDiv.appendChild(fechaFinEl);
+
+        // Elemento en lista
+        const itemLista = document.createElement('div');
+        itemLista.className = 'debt-card rounded-lg p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3';
+        itemLista.innerHTML = `
+            <div>
+                <div class="gold-text font-semibold">$${deuda.monto}</div>
+                <div class="text-sm text-gray-300">📅 ${formatoFecha(deuda.inicio)} → ${formatoFecha(deuda.fin)}</div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="editarDeuda('${deuda.id}')" class="btn-edit px-3 py-1 rounded text-white text-sm">✏️ Editar</button>
+                <button onclick="eliminarDeuda('${deuda.id}')" class="btn-delete px-3 py-1 rounded text-white text-sm">🗑️ Eliminar</button>
+            </div>
+        `;
+        listaDiv.appendChild(itemLista);
+    });
+}
+
+// Generar ID único
+function generarId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// Guardar deuda
+function guardarDeuda() {
+    const inicio = document.getElementById('fecha-inicio').value;
+    const fin = document.getElementById('fecha-fin').value;
+    const monto = document.getElementById('monto').value.trim();
+
+    if (!inicio || !fin || !monto) {
+        alert('Completa todos los campos');
+        return;
+    }
+
+    if (new Date(fin + 'T00:00:00') <= new Date(inicio + 'T00:00:00')) {
+        alert('La fecha de fin debe ser posterior a la de inicio');
+        return;
+    }
+
+    if (editId) {
+        // Modo edición
+        const idx = deudas.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+            deudas[idx] = { ...deudas[idx], inicio, fin, monto };
+        }
+        editId = null;
+        document.getElementById('form-title').textContent = '➕ Agregar Nueva Deuda';
+        document.getElementById('btn-cancelar').classList.add('hidden');
+        document.getElementById('edit-id').value = '';
+    } else {
+        // Nueva deuda
+        deudas.push({ id: generarId(), inicio, fin, monto });
+    }
+
+    guardarDatos();
+    limpiarFormulario();
+    renderizarTodo();
+}
+
+// Editar deuda
+window.editarDeuda = function(id) {
+    const deuda = deudas.find(d => d.id === id);
+    if (!deuda) return;
+    
+    editId = id;
+    document.getElementById('fecha-inicio').value = deuda.inicio;
+    document.getElementById('fecha-fin').value = deuda.fin;
+    document.getElementById('monto').value = deuda.monto;
+    document.getElementById('form-title').textContent = '✏️ Editar Deuda';
+    document.getElementById('btn-cancelar').class
