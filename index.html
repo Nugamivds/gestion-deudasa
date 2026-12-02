@@ -45,16 +45,12 @@
             text-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
         }
 
-        .gold-border {
-            border: 2px solid var(--oro);
-            box-shadow: inset 0 0 12px rgba(212, 175, 55, 0.15), 0 0 18px rgba(212, 175, 55, 0.25);
-        }
-
         .gold-btn {
             background: linear-gradient(135deg, #B8960C, #D4AF37, #F4E48D, #D4AF37, #B8960C);
             color: #000;
             font-weight: 600;
             transition: all 0.3s ease;
+            cursor: pointer;
         }
 
         .gold-btn:hover {
@@ -149,17 +145,14 @@
     </style>
 </head>
 <body class="relative">
-    <!-- Símbolo Fehu de fondo -->
     <div class="fehu-bg">ᚠ</div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 py-8">
-        <!-- Encabezado -->
         <header class="text-center mb-10">
             <h1 class="text-4xl md:text-5xl font-bold gold-text tracking-wider">ᚠ LÍNEA DE PAGOS ᚠ</h1>
             <p class="text-green-300 mt-2">Control de Deudas — Fehu</p>
         </header>
 
-        <!-- Formulario Agregar/Editar -->
         <div class="max-w-xl mx-auto mb-10 debt-card rounded-xl p-6">
             <h2 class="text-xl font-semibold gold-text mb-4" id="form-title">➕ Agregar Nueva Deuda</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -180,26 +173,16 @@
                 <button id="btn-guardar" class="gold-btn px-6 py-2 rounded-lg">💾 Guardar</button>
                 <button id="btn-cancelar" class="px-4 py-2 rounded-lg border border-gray-500 text-gray-300 hidden">Cancelar</button>
             </div>
-            <input type="hidden" id="edit-id" value="">
         </div>
 
-        <!-- Línea de Tiempo -->
         <div class="w-full overflow-x-auto scroll-h timeline-container" id="timeline-wrapper">
             <div class="relative min-h-[400px] min-w-[1000px]">
-                <!-- Línea central -->
                 <div class="timeline-line"></div>
-                
-                <!-- SVG para las curvas de deuda -->
-                <svg id="debt-svg" class="absolute top-0 left-0 w-full h-full pointer-events-none" style="z-index: 2;">
-                </svg>
-
-                <!-- Puntos de fechas -->
-                <div id="timeline-dates" class="absolute top-0 left-0 w-full h-full" style="z-index: 3;">
-                </div>
+                <svg id="debt-svg" class="absolute top-0 left-0 w-full h-full pointer-events-none" style="z-index: 2;"></svg>
+                <div id="timeline-dates" class="absolute top-0 left-0 w-full h-full" style="z-index: 3;"></div>
             </div>
         </div>
 
-        <!-- Lista para editar/eliminar -->
         <div class="max-w-4xl mx-auto mt-12">
             <h3 class="text-xl font-semibold gold-text mb-4">📋 Lista de Deudas</h3>
             <div id="debt-list" class="space-y-3">
@@ -212,33 +195,28 @@
 let deudas = [];
 let editId = null;
 
-// Cargar datos guardados
 function cargarDatos() {
     const guardado = localStorage.getItem('deudas-fehu');
     if (guardado) deudas = JSON.parse(guardado);
     renderizarTodo();
 }
 
-// Guardar datos
 function guardarDatos() {
     localStorage.setItem('deudas-fehu', JSON.stringify(deudas));
 }
 
-// Limpiar formulario
 function limpiarFormulario() {
     document.getElementById('fecha-inicio').value = '';
     document.getElementById('fecha-fin').value = '';
     document.getElementById('monto').value = '';
 }
 
-// Formatear fecha
 function formatoFecha(fechaStr) {
     if (!fechaStr) return '';
     const f = new Date(fechaStr + 'T00:00:00');
     return f.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-// Obtener rango de fechas
 function obtenerRangoFechas() {
     if (deudas.length === 0) return { min: null, max: null };
     const fechas = [];
@@ -249,7 +227,6 @@ function obtenerRangoFechas() {
     return { min: new Date(Math.min(...fechas)), max: new Date(Math.max(...fechas)) };
 }
 
-// Convertir fecha a posición X
 function fechaAX(fecha, minFecha, maxFecha, ancho) {
     if (!minFecha || !maxFecha) return ancho / 2;
     const f = new Date(fecha + 'T00:00:00');
@@ -259,7 +236,6 @@ function fechaAX(fecha, minFecha, maxFecha, ancho) {
     return margen + prog * (ancho - margen * 2);
 }
 
-// Dibujar todo
 function renderizarTodo() {
     const contenedor = document.querySelector('#timeline-wrapper > div');
     const anchoTotal = Math.max(1000, deudas.length * 350);
@@ -283,16 +259,13 @@ function renderizarTodo() {
     const alturaOscilacion = 80;
     const margenY = 120;
 
-    // Dibujar cada deuda
     deudas.forEach((deuda, idx) => {
         const x1 = fechaAX(deuda.inicio, min, max, anchoTotal);
         const x2 = fechaAX(deuda.fin, min, max, anchoTotal);
         
-        // Alternar arriba y abajo para que no se superpongan
         const direccion = idx % 2 === 0 ? -1 : 1;
         const yBase = alturaLinea + direccion * (margenY + Math.floor(idx / 2) * 90);
         
-        // Curva de oscilación
         const anchoSeg = x2 - x1;
         const osc = alturaOscilacion * direccion;
         const cp1x = x1 + anchoSeg * 0.33;
@@ -300,13 +273,11 @@ function renderizarTodo() {
         const cp2x = x1 + anchoSeg * 0.66;
         const cp2y = yBase - osc * 0.3;
 
-        // Trayectoria
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', `M ${x1} ${yBase} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x2} ${yBase}`);
         path.setAttribute('class', 'debt-path');
         svg.appendChild(path);
 
-        // Punto inicial
         const circ1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circ1.setAttribute('cx', x1);
         circ1.setAttribute('cy', yBase);
@@ -315,7 +286,6 @@ function renderizarTodo() {
         circ1.style.filter = 'drop-shadow(0 0 4px rgba(50,205,50,0.5))';
         svg.appendChild(circ1);
 
-        // Punto final con sobre dorado
         const circ2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circ2.setAttribute('cx', x2);
         circ2.setAttribute('cy', yBase);
@@ -323,7 +293,6 @@ function renderizarTodo() {
         circ2.setAttribute('class', 'end-point');
         svg.appendChild(circ2);
 
-        // Fecha de inicio
         const fechaInicioEl = document.createElement('div');
         fechaInicioEl.className = 'absolute text-xs text-green-300 whitespace-nowrap';
         fechaInicioEl.style.left = (x1 - 40) + 'px';
@@ -331,7 +300,6 @@ function renderizarTodo() {
         fechaInicioEl.textContent = formatoFecha(deuda.inicio);
         fechasDiv.appendChild(fechaInicioEl);
 
-        // Fecha de fin con sobre
         const fechaFinEl = document.createElement('div');
         fechaFinEl.className = 'absolute flex flex-col items-center date-fin-box rounded-lg px-3 py-2';
         fechaFinEl.style.left = (x2 - 55) + 'px';
@@ -343,7 +311,6 @@ function renderizarTodo() {
         `;
         fechasDiv.appendChild(fechaFinEl);
 
-        // Elemento en lista
         const itemLista = document.createElement('div');
         itemLista.className = 'debt-card rounded-lg p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3';
         itemLista.innerHTML = `
@@ -360,12 +327,10 @@ function renderizarTodo() {
     });
 }
 
-// Generar ID único
 function generarId() {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
 
-// Guardar deuda
 function guardarDeuda() {
     const inicio = document.getElementById('fecha-inicio').value;
     const fin = document.getElementById('fecha-fin').value;
@@ -382,7 +347,6 @@ function guardarDeuda() {
     }
 
     if (editId) {
-        // Modo edición
         const idx = deudas.findIndex(d => d.id === editId);
         if (idx !== -1) {
             deudas[idx] = { ...deudas[idx], inicio, fin, monto };
@@ -391,7 +355,6 @@ function guardarDeuda() {
         document.getElementById('form-title').textContent = '➕ Agregar Nueva Deuda';
         document.getElementById('btn-cancelar').classList.add('hidden');
     } else {
-        // Nueva deuda
         deudas.push({ id: generarId(), inicio, fin, monto });
     }
 
@@ -400,7 +363,6 @@ function guardarDeuda() {
     renderizarTodo();
 }
 
-// Editar deuda
 window.editarDeuda = function(id) {
     const deuda = deudas.find(d => d.id === id);
     if (!deuda) return;
@@ -414,4 +376,27 @@ window.editarDeuda = function(id) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-// Eliminar deuda
+window.eliminarDeuda = function(id) {
+    if (confirm('¿Eliminar esta deuda?')) {
+        deudas = deudas.filter(d => d.id !== id);
+        guardarDatos();
+        renderizarTodo();
+    }
+};
+
+function cancelarEdicion() {
+    editId = null;
+    document.getElementById('form-title').textContent = '➕ Agregar Nueva Deuda';
+    document.getElementById('btn-cancelar').classList.add('hidden');
+    limpiarFormulario();
+}
+
+// ✅ AQUÍ ESTÁ LO QUE FALTABA: Conectar los botones al cargar la página
+document.addEventListener('DOMContentLoaded', function() {
+    cargarDatos();
+    document.getElementById('btn-guardar').addEventListener('click', guardarDeuda);
+    document.getElementById('btn-cancelar').addEventListener('click', cancelarEdicion);
+});
+</script>
+</body>
+</html>
