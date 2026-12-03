@@ -10,13 +10,9 @@
         
         :root {
             --oro: #D4AF37;
-            --oro-claro: #F4E48D;
             --oro-fuerte: #FFD700;
             --verde-oscuro: #0F3D1F;
-            --verde-medio: #1A5C30;
-            --verde-lima: #32CD32;
             --negro: #0C0C0C;
-            --sombra-dorada: 0 0 25px rgba(212, 175, 55, 0.45);
         }
 
         body {
@@ -37,7 +33,6 @@
             color: rgba(212, 175, 55, 0.04);
             pointer-events: none;
             z-index: 0;
-            user-select: none;
         }
 
         .gold-text {
@@ -76,7 +71,6 @@
             box-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
         }
 
-        /* 📍 Marca de HOY con destello */
         .hoy-marca {
             position: absolute;
             top: 50%;
@@ -117,34 +111,11 @@
             background: rgba(26, 92, 48, 0.2);
             border: 1px solid rgba(212, 175, 55, 0.25);
             backdrop-filter: blur(8px);
-            transition: all 0.3s ease;
-        }
-
-        .debt-card:hover {
-            border-color: var(--oro);
-            box-shadow: var(--sombra-dorada);
         }
 
         .debt-path {
             stroke-width: 3;
             fill: none;
-            filter: drop-shadow(0 0 4px currentColor);
-        }
-
-        .end-point {
-            filter: drop-shadow(0 0 6px currentColor);
-        }
-
-        .envelope-icon {
-            font-size: 22px;
-        }
-
-        .date-fin-box {
-            background: rgba(0,0,0,0.6);
-            border: 2px solid;
-            border-radius: 8px;
-            padding: 8px 12px;
-            text-align: center;
         }
 
         input {
@@ -156,7 +127,6 @@
         input:focus {
             outline: none;
             border-color: var(--oro);
-            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
         }
 
         .btn-edit {
@@ -211,7 +181,7 @@
         </div>
 
         <div class="w-full overflow-x-auto scroll-h timeline-container" id="timeline-wrapper">
-            <div class="relative min-h-[400px] min-w-[1000px]" id="timeline-inner">
+            <div class="relative min-h-[400px] min-w-[1000px]">
                 <div class="timeline-line"></div>
                 <svg id="debt-svg" class="absolute top-0 left-0 w-full h-full pointer-events-none" style="z-index: 2;"></svg>
                 <div id="timeline-dates" class="absolute top-0 left-0 w-full h-full" style="z-index: 3;"></div>
@@ -231,23 +201,10 @@
 let deudas = [];
 let editId = null;
 
-// 🎨 Paleta de colores distintos para cada deuda
 const coloresDeuda = [
-    '#FFD700', // Oro
-    '#32CD32', // Verde lima
-    '#00BFFF', // Azul cielo
-    '#FF69B4', // Rosa
-    '#FF6347', // Rojo tomate
-    '#9370DB', // Lila
-    '#00CED1', // Turquesa
-    '#FF8C00', // Naranja
-    '#ADFF2F', // Verde amarillento
-    '#FF1493', // Rosa fuerte
-    '#4169E1', // Azul real
-    '#F0E68C', // Caqui
-    '#7FFF00', // Verde chartreuse
-    '#FF4500', // Naranja rojizo
-    '#1E90FF', // Azul dodger
+    '#FFD700', '#32CD32', '#00BFFF', '#FF69B4', '#FF6347',
+    '#9370DB', '#00CED1', '#FF8C00', '#ADFF2F', '#FF1493',
+    '#4169E1', '#F0E68C', '#7FFF00', '#FF4500', '#1E90FF'
 ];
 
 function cargarDatos() {
@@ -279,20 +236,14 @@ function obtenerHoy() {
 
 function obtenerRangoFechas() {
     if (deudas.length === 0) {
-        return { 
-            min: new Date(), 
-            max: new Date(Date.now() + 86400000 * 30) 
-        };
+        return { min: new Date(), max: new Date(Date.now() + 86400000 * 30) };
     }
-    const fechas = [new Date()]; // Incluir HOY en el rango
+    const fechas = [new Date()];
     deudas.forEach(d => {
         fechas.push(new Date(d.inicio + 'T00:00:00'));
         fechas.push(new Date(d.fin + 'T00:00:00'));
     });
-    return { 
-        min: new Date(Math.min(...fechas)), 
-        max: new Date(Math.max(...fechas)) 
-    };
+    return { min: new Date(Math.min(...fechas)), max: new Date(Math.max(...fechas)) };
 }
 
 function fechaAX(fecha, minFecha, maxFecha, ancho) {
@@ -304,11 +255,9 @@ function fechaAX(fecha, minFecha, maxFecha, ancho) {
     return margen + prog * (ancho - margen * 2);
 }
 
-// 📍 Dibujar marca de HOY con destello
 function dibujarMarcaHoy(minFecha, maxFecha, ancho) {
     const contenedor = document.getElementById('hoy-marca-container');
     contenedor.innerHTML = '';
-    
     const hoy = obtenerHoy();
     const x = fechaAX(hoy, minFecha, maxFecha, ancho);
     
@@ -345,8 +294,6 @@ function renderizarTodo() {
     }
 
     const { min, max } = obtenerRangoFechas();
-    
-    // Dibujar marca de hoy
     dibujarMarcaHoy(min, max, anchoTotal);
     
     const alturaLinea = 200;
@@ -354,10 +301,7 @@ function renderizarTodo() {
     const margenY = 120;
 
     deudas.forEach((deuda, idx) => {
-        // 🎨 Asignar color único a cada deuda
-        if (!deuda.color) {
-            deuda.color = coloresDeuda[idx % coloresDeuda.length];
-        }
+        if (!deuda.color) deuda.color = coloresDeuda[idx % coloresDeuda.length];
         const color = deuda.color;
         
         const x1 = fechaAX(deuda.inicio, min, max, anchoTotal);
@@ -373,58 +317,104 @@ function renderizarTodo() {
         const cp2x = x1 + anchoSeg * 0.66;
         const cp2y = yBase - osc * 0.3;
 
-        // Curva de la deuda con su color
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', `M ${x1} ${yBase} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x2} ${yBase}`);
         path.setAttribute('class', 'debt-path');
         path.style.stroke = color;
         svg.appendChild(path);
 
-        // Punto inicial
         const circ1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circ1.setAttribute('cx', x1);
         circ1.setAttribute('cy', yBase);
         circ1.setAttribute('r', '6');
         circ1.setAttribute('fill', color);
-        circ1.style.filter = `drop-shadow(0 0 4px ${color}80)`;
         svg.appendChild(circ1);
 
-        // Punto final
         const circ2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circ2.setAttribute('cx', x2);
         circ2.setAttribute('cy', yBase);
         circ2.setAttribute('r', '10');
         circ2.setAttribute('fill', color);
-        circ2.style.filter = `drop-shadow(0 0 6px ${color}A0)`;
         svg.appendChild(circ2);
 
-        // Fecha de inicio
         const fechaInicioEl = document.createElement('div');
-        fechaInicioEl.className = 'absolute text-xs whitespace-nowrap font-medium';
+        fechaInicioEl.className = 'absolute text-xs whitespace-nowrap';
         fechaInicioEl.style.left = (x1 - 40) + 'px';
         fechaInicioEl.style.top = (yBase - 45) + 'px';
         fechaInicioEl.style.color = color;
         fechaInicioEl.textContent = formatoFecha(deuda.inicio);
         fechasDiv.appendChild(fechaInicioEl);
 
-        // Caja de fecha fin con sobre
         const fechaFinEl = document.createElement('div');
-        fechaFinEl.className = 'absolute flex flex-col items-center date-fin-box';
+        fechaFinEl.className = 'absolute flex flex-col items-center';
         fechaFinEl.style.left = (x2 - 55) + 'px';
         fechaFinEl.style.top = (yBase + 18) + 'px';
-        fechaFinEl.style.borderColor = color;
         fechaFinEl.innerHTML = `
-            <span class="envelope-icon" style="color:${color}">✉️</span>
+            <span style="color:${color}">✉️</span>
             <span class="font-bold text-sm" style="color:${color}">${formatoFecha(deuda.fin)}</span>
-            <span class="text-xs" style="color:${color};opacity:0.9">$${deuda.monto}</span>
+            <span class="text-xs" style="color:${color}">$${deuda.monto}</span>
         `;
         fechasDiv.appendChild(fechaFinEl);
 
-        // Elemento en lista con barra de color
         const itemLista = document.createElement('div');
         itemLista.className = 'debt-card rounded-lg p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3';
         itemLista.style.borderLeft = `4px solid ${color}`;
         itemLista.innerHTML = `
             <div>
-                <div class="font-semibold text-lg" style="color:${color}">$${deuda.monto}</div>
-                <div class="text-sm text-gray-300">📅 ${formatoFecha(deuda.inicio)} → ${
+                <div class="font-semibold" style="color:${color}">$${deuda.monto}</div>
+                <div class="text-sm text-gray-300">📅 ${formatoFecha(deuda.inicio)} → ${formatoFecha(deuda.fin)}</div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="editarDeuda('${deuda.id}')" class="btn-edit px-3 py-1 rounded text-white text-sm">✏️ Editar</button>
+                <button onclick="eliminarDeuda('${deuda.id}')" class="btn-delete px-3 py-1 rounded text-white text-sm">🗑️ Eliminar</button>
+            </div>
+        `;
+        listaDiv.appendChild(itemLista);
+    });
+}
+
+function generarId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+function guardarDeuda() {
+    const inicio = document.getElementById('fecha-inicio').value;
+    const fin = document.getElementById('fecha-fin').value;
+    const monto = document.getElementById('monto').value.trim();
+
+    if (!inicio || !fin || !monto) {
+        alert('Completa todos los campos');
+        return;
+    }
+
+    if (new Date(fin + 'T00:00:00') <= new Date(inicio + 'T00:00:00')) {
+        alert('La fecha de fin debe ser posterior a la de inicio');
+        return;
+    }
+
+    if (editId) {
+        const idx = deudas.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+            deudas[idx] = { ...deudas[idx], inicio, fin, monto };
+        }
+        editId = null;
+        document.getElementById('form-title').textContent = '➕ Agregar Nueva Deuda';
+        document.getElementById('btn-cancelar').classList.add('hidden');
+    } else {
+        deudas.push({ id: generarId(), inicio, fin, monto });
+    }
+
+    guardarDatos();
+    limpiarFormulario();
+    renderizarTodo();
+}
+
+window.editarDeuda = function(id) {
+    const deuda = deudas.find(d => d.id === id);
+    if (!deuda) return;
+    editId = id;
+    document.getElementById('fecha-inicio').value = deuda.inicio;
+    document.getElementById('fecha-fin').value = deuda.fin;
+    document.getElementById('monto').value = deuda.monto;
+    document.getElementById('form-title').textContent = '✏️ Editar Deuda';
+    document.getElementById('btn-cancelar').classList.remove('
