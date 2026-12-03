@@ -15,6 +15,10 @@
             --negro: #0C0C0C;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #0C0C0C 0%, #1A1A1A 50%, #0F3D1F 100%);
@@ -29,7 +33,7 @@
             left: 50%;
             transform: translate(-50%, -50%);
             font-family: 'Cinzel', serif;
-            font-size: 28rem;
+            font-size: 20rem;
             color: rgba(212, 175, 55, 0.04);
             pointer-events: none;
             z-index: 0;
@@ -46,6 +50,7 @@
             font-weight: 600;
             transition: all 0.3s ease;
             cursor: pointer;
+            border: none;
         }
 
         .gold-btn:hover {
@@ -416,5 +421,4 @@ window.editarDeuda = function(id) {
     document.getElementById('fecha-inicio').value = deuda.inicio;
     document.getElementById('fecha-fin').value = deuda.fin;
     document.getElementById('monto').value = deuda.monto;
-    document.getElementById('form-title').textContent = '✏️ Editar Deuda';
-    document.getElementById('btn-cancelar').classList.remove('
+    document.getElementById
